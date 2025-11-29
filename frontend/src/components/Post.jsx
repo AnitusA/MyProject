@@ -1,36 +1,59 @@
 import React, { useState } from 'react';
 import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, Smile } from 'lucide-react';
-import { Button } from './ui/button';
+import { postsAPI, commentsAPI } from '../services/api';
+import { toast } from '../hooks/use-toast';
 
-const Post = ({ post }) => {
+const Post = ({ post, onUpdate }) => {
   const [isLiked, setIsLiked] = useState(post.isLiked);
   const [likes, setLikes] = useState(post.likes);
   const [showComments, setShowComments] = useState(false);
   const [comment, setComment] = useState('');
   const [comments, setComments] = useState(post.comments);
+  const [commentLoading, setCommentLoading] = useState(false);
 
-  const handleLike = () => {
-    if (isLiked) {
-      setLikes(likes - 1);
-      setIsLiked(false);
-    } else {
-      setLikes(likes + 1);
-      setIsLiked(true);
+  const handleLike = async () => {
+    try {
+      if (isLiked) {
+        const data = await postsAPI.unlikePost(post.id);
+        setLikes(data.likes);
+        setIsLiked(false);
+      } else {
+        const data = await postsAPI.likePost(post.id);
+        setLikes(data.likes);
+        setIsLiked(true);
+      }
+      
+      if (onUpdate) {
+        onUpdate({ ...post, likes, isLiked: !isLiked });
+      }
+    } catch (error) {
+      console.error('Failed to like/unlike post:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update like',
+        variant: 'destructive',
+      });
     }
   };
 
-  const handleComment = (e) => {
+  const handleComment = async (e) => {
     e.preventDefault();
     if (comment.trim()) {
-      const newComment = {
-        id: `c${Date.now()}`,
-        userId: 'current_user',
-        username: 'your_username',
-        text: comment,
-        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop'
-      };
-      setComments([...comments, newComment]);
-      setComment('');
+      setCommentLoading(true);
+      try {
+        const data = await commentsAPI.createComment(post.id, comment);
+        setComments([...comments, data.comment]);
+        setComment('');
+      } catch (error) {
+        console.error('Failed to create comment:', error);
+        toast({
+          title: 'Error',
+          description: 'Failed to post comment',
+          variant: 'destructive',
+        });
+      } finally {
+        setCommentLoading(false);
+      }
     }
   };
 
