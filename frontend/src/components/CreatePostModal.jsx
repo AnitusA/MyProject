@@ -3,14 +3,19 @@ import { X, Image as ImageIcon, ArrowLeft, Check } from 'lucide-react';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
+import { postsAPI } from '../services/api';
+import { toast } from '../hooks/use-toast';
+import { useAuth } from '../context/AuthContext';
 
-const CreatePostModal = ({ isOpen, onClose, onCreatePost }) => {
+const CreatePostModal = ({ isOpen, onClose }) => {
   const [step, setStep] = useState(1); // 1: select, 2: edit, 3: caption
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [caption, setCaption] = useState('');
   const [location, setLocation] = useState('');
+  const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef(null);
+  const { currentUser } = useAuth();
 
   const handleImageSelect = (e) => {
     const file = e.target.files[0];
