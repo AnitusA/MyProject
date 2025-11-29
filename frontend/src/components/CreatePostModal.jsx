@@ -46,14 +46,35 @@ const CreatePostModal = ({ isOpen, onClose }) => {
     }
   };
 
-  const handleShare = () => {
-    if (selectedImage && imagePreview) {
-      onCreatePost({
-        image: imagePreview,
-        caption,
-        location
-      });
-      handleClose();
+  const handleShare = async () => {
+    if (selectedImage) {
+      setUploading(true);
+      try {
+        const formData = new FormData();
+        formData.append('image', selectedImage);
+        formData.append('caption', caption);
+        if (location) {
+          formData.append('location', location);
+        }
+        
+        await postsAPI.createPost(formData);
+        toast({
+          title: 'Post created!',
+          description: 'Your post has been shared successfully.',
+        });
+        handleClose();
+        // Reload page to show new post
+        window.location.reload();
+      } catch (error) {
+        console.error('Failed to create post:', error);
+        toast({
+          title: 'Error',
+          description: 'Failed to create post',
+          variant: 'destructive',
+        });
+      } finally {
+        setUploading(false);
+      }
     }
   };
 
