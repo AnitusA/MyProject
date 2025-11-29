@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Label } from '../components/ui/label';
+import { useAuth } from '../context/AuthContext';
 
-const Login = ({ onLogin }) => {
+const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,10 +21,14 @@ const Login = ({ onLogin }) => {
       return;
     }
 
-    // Mock login - will be replaced with actual API call
-    if (email && password) {
-      onLogin({ email, username: 'your_username' });
+    setLoading(true);
+    try {
+      await login({ email, password });
       navigate('/');
+    } catch (error) {
+      setError(error.response?.data?.detail || 'Login failed');
+    } finally {
+      setLoading(false);
     }
   };
 
