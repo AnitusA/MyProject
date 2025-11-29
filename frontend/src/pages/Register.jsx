@@ -107,8 +107,9 @@ const Register = () => {
             <Button
               type="submit"
               className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold"
+              disabled={loading}
             >
-              Sign up
+              {loading ? 'Creating account...' : 'Sign up'}
             </Button>
           </form>
         </div>
