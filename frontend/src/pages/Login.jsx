@@ -73,8 +73,9 @@ const Login = () => {
             <Button
               type="submit"
               className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold mt-4"
+              disabled={loading}
             >
-              Log in
+              {loading ? 'Logging in...' : 'Log in'}
             </Button>
           </form>
 
