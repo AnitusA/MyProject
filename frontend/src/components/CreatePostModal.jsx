@@ -113,9 +113,10 @@ const CreatePostModal = ({ isOpen, onClose }) => {
           {step === 3 && (
             <button
               onClick={handleShare}
-              className="text-blue-500 font-semibold hover:text-blue-700"
+              disabled={uploading}
+              className="text-blue-500 font-semibold hover:text-blue-700 disabled:opacity-50"
             >
-              Share
+              {uploading ? 'Sharing...' : 'Share'}
             </button>
           )}
         </div>
