@@ -2,14 +2,17 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { useAuth } from '../context/AuthContext';
 
-const Register = ({ onRegister }) => {
+const Register = () => {
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { register } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,10 +28,14 @@ const Register = ({ onRegister }) => {
       return;
     }
 
-    // Mock registration - will be replaced with actual API call
-    if (email && username && password) {
-      onRegister({ email, username, fullName });
+    setLoading(true);
+    try {
+      await register({ email, fullName, username, password });
       navigate('/');
+    } catch (error) {
+      setError(error.response?.data?.detail || 'Registration failed');
+    } finally {
+      setLoading(false);
     }
   };
 
